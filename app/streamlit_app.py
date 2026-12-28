@@ -18,7 +18,7 @@ import streamlit as st  # noqa: E402
 
 from dt.ai import Recommender, ai_assisted  # noqa: E402
 from dt.config import Assumptions  # noqa: E402
-from dt.data import load_feeders, load_library  # noqa: E402
+from dt.data import load_feeders, load_library, use_demo_data_if_missing  # noqa: E402
 from dt.scenarios import features as scenario_features  # noqa: E402
 from dt.scenarios import generate  # noqa: E402
 from dt.sizing import design_option, evaluate, governing, search_feeder, to_input  # noqa: E402
@@ -27,6 +27,7 @@ from dt.twin import run_twin  # noqa: E402
 st.set_page_config(page_title="Industrial Plant: Feeder Design Digital Twin", layout="wide")
 
 OK, FAIL = "pass", "FAIL"
+DEMO = use_demo_data_if_missing()  # synthetic plant when the confidential case data are absent
 
 
 # ---------------------------------------------------------------------------
@@ -116,7 +117,15 @@ def load_recommender(mtime: float) -> Recommender:
     return Recommender.load(MODEL_PATH)
 
 
+@st.cache_resource(show_spinner="Training the demo AI model ...")
+def demo_recommender() -> Recommender:
+    """Small random forest for the synthetic demo plant (kept in memory, not saved)."""
+    return Recommender.fit(generate(load_feeders(), load_library(), Assumptions(), 60, "train", seed=7), "rf")
+
+
 def get_recommender() -> Recommender | None:
+    if DEMO:
+        return demo_recommender()
     return load_recommender(MODEL_PATH.stat().st_mtime) if MODEL_PATH.exists() else None
 
 
@@ -187,8 +196,13 @@ lib = load_library()
 
 # ---------------------------------------------------------------------------
 st.title("Industrial plant: design-time Digital Twin for LV feeder sizing")
+if DEMO:
+    st.info(
+        "**Demo with synthetic data.** The plant, its feeders and the cable library shown here are fictional. "
+        "The case data of the thesis are confidential and not included, so the numbers differ from the thesis."
+    )
 st.caption(
-    "415 V AC feeders of an anonymised process unit. "
+    f"415 V AC feeders of {'a fictional demo plant' if DEMO else 'an anonymised process unit'}. "
     "The DT checks the conventional design, searches every cable option and verifies the result in a "
     "pandapower network model (load flow + IEC 60909)."
 )
