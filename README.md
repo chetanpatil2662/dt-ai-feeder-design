@@ -32,8 +32,15 @@ app/streamlit_app.py  decision-support interface
 scripts/            validation, training, figures, tables and study sheets of the thesis
 tests/              unit tests of the sizing engine
 data/               case data (not published, see data/README.md)
+demo_data/          synthetic demo plant for the public app (fictional, see scripts/make_demo_data.py)
 results/, models/   outputs written by the scripts (not versioned)
 ```
+
+## Demo without the case data
+
+Without the confidential files, the app starts with a **synthetic demo plant** of 42 fictional feeders
+and trains a small AI model at the first start. The numbers of the demo therefore differ from the
+results of the thesis. The scripts of the thesis never use the demo data.
 
 ## Setup
 
