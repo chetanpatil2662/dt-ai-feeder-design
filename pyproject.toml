@@ -1,0 +1,29 @@
+[project]
+name = "dt-ai-feeder-design"
+version = "1.0.0"
+description = "Design-time Digital Twin and AI recommender for LV feeder cable sizing (Master's thesis code)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.format]
+# These files keep their original layout: the thesis (Appendix E) shows excerpts with line numbers.
+exclude = ["dt/*.py", "scripts/train_ai.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+ignore = [
+  "E501",   # long LaTeX strings and tables in the figure/appendix scripts
+  "UP031",  # LaTeX templates use % literally
+]
+
+[tool.ruff.lint.per-file-ignores]
+"dt/twin.py" = ["I001"]  # import kept on two lines so the excerpt line numbers stay valid
+
+[tool.ruff.lint.isort]
+known-first-party = ["dt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

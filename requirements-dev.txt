@@ -1,0 +1,6 @@
+# Tests, linting and the screenshot scripts (scripts/screenshot_*.py)
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.6
+playwright==1.65.3
+pygments==2.21.0
