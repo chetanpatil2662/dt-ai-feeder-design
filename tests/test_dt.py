@@ -18,9 +18,21 @@ def data():
     return load_feeders(), load_library(), Assumptions()
 
 
-def test_vd_formula_matches_sheet_c001():
-    # C-001: 149.66 A, 2 runs, 432 m, 0.211 + j0.072 ohm/km, pf 0.89 -> 2.977 %
-    assert vd_pct(149.66, 2, 432, 0.211, 0.072, 0.89, 415) == pytest.approx(2.977, abs=0.002)
+def test_vd_formula_matches_hand_calculation():
+    # 100 A, 1 run, 200 m, 0.200 + j0.080 ohm/km, pf 0.8:
+    # sqrt(3) * 100 * 0.2 * (0.200 * 0.8 + 0.080 * 0.6) / 400 * 100 = 1.801 %
+    assert vd_pct(100, 1, 200, 0.200, 0.080, 0.8, 400) == pytest.approx(1.801, abs=0.001)
+
+
+def test_demo_plant_runs_and_verified_design_passes(monkeypatch):
+    import dt.data as d
+    from dt.twin import run_twin
+
+    monkeypatch.setattr(d, "DATA_DIR", d.DEMO_DIR)
+    s = run_twin().sized
+    assert len(s) == 42
+    assert s["dt_size"].notna().all()
+    assert s["dt_ok_vd_total"].astype(bool).all()
 
 
 def test_short_circuit_area_matches_typical_calc(data):
