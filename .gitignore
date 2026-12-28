@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Confidential case data and everything derived from it (see data/README.md)
+data/*
+!data/README.md
+results/*
+!results/.gitkeep
+models/*
+!models/.gitkeep
+
+# Thesis build outputs written by scripts/ (thesis sources are kept separately)
+thesis/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
